@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Kpi label="ZRA staff" value={String(c.zra ?? 0)} />
         <Kpi label="Lender staff" value={String(c.lender ?? 0)} />
         <Kpi label="Admins" value={String(c.admin ?? 0)} />
-        <Kpi label="Database" value={dbMode() === "postgres" ? "PostgreSQL" : "Embedded"} note={dbMode() === "postgres" ? "Persistent" : "Demo — resets on restart"} tone={dbMode() === "postgres" ? "ok" : "gold"} />
+        <Kpi label="Database" value={{ postgres: "PostgreSQL", shared: "Shared storage", embedded: "Temporary" }[dbMode()]} note={{ postgres: "Persistent", shared: "Persistent (Blob) — move to PostgreSQL to scale", embedded: "Resets on restart" }[dbMode()]} tone={dbMode() === "embedded" ? "gold" : "ok"} />
       </section>
 
       <section id="users" className="card mt-6 scroll-mt-28 p-5">

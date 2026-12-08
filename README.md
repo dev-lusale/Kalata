@@ -70,6 +70,7 @@ npm run db:export            # writes db/schema.sql from src/server/schema.ts
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` / `POSTGRES_URL` | PostgreSQL connection. The schema is created automatically on first start. |
+| `BLOB_READ_WRITE_TOKEN` | Set automatically when a Vercel Blob store is connected; used for shared storage when there is no PostgreSQL |
 | `JWT_SECRET` | Signs sessions and keyed hashes. **Set this in production.** |
 | `ADMIN_PHONE` | Phone number of the first platform admin (promoted at sign-in) |
 | `SHOW_DEMO_OTP` | `false` stops showing the simulated SMS code (only once a real SMS gateway is connected) |
@@ -84,7 +85,7 @@ npm run db:export            # writes db/schema.sql from src/server/schema.ts
 2. **For permanent data:** in the project's **Storage** tab, add a Postgres database (for example Neon). This sets `DATABASE_URL`/`POSTGRES_URL`. Then redeploy.
 3. Add `JWT_SECRET` and `ADMIN_PHONE`, then redeploy.
 
-Without a database, each serverless instance keeps its own temporary in-memory database, so accounts and records are lost and are not shared between visits. **A Postgres database is required for real use.**
+Without PostgreSQL, Kalata can run on a **Vercel Blob store** (`BLOB_READ_WRITE_TOKEN`): the embedded database is saved there as one snapshot that every server instance shares, with conditional writes so instances never overwrite each other. That is fine for a pilot. For more traffic, add PostgreSQL; once `DATABASE_URL` is set it takes priority. With neither, data is temporary and is not shared between server instances.
 
 ## Architecture
 

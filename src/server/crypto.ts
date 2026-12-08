@@ -28,7 +28,7 @@ export async function verifySecret(secret: string, stored: string | null | undef
 const g = globalThis as unknown as { __kalataSecret?: Buffer };
 export function appSecret(): Buffer {
   if (g.__kalataSecret) return g.__kalataSecret;
-  const base = process.env.JWT_SECRET || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const base = process.env.JWT_SECRET || process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.BLOB_READ_WRITE_TOKEN;
   g.__kalataSecret = base ? createHmac("sha256", base).update("kalata-app-secret-v1").digest() : randomBytes(32);
   return g.__kalataSecret;
 }
