@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Kalata: warm yellow/gold, white, charcoal on cream (from the reference design). */
+@theme {
+  --color-gold: #f8b73a;
+  --color-gold-deep: #e9a21a;
+  --color-gold-soft: #fff1cf;
+  --color-cream: #f4f1e8;
+  --color-paper: #fbfaf6;
+  --color-ink: #1b1b1d;
+  --color-graphite: #3a3a3f;
+  --color-muted: #6b6b72;
+  --color-line: #e7e3d8;
+  --color-ok: #2f9e4f;
+  --color-ok-soft: #e4f4e8;
+  --color-warn: #b7791f;
+  --color-bad: #c2412d;
+  --color-bad-soft: #fbe7e3;
+  --color-info: #2e6cc7;
+  --color-info-soft: #e5eefb;
+
+  --font-sans: "Rubik Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-bold tracking-tight; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; border-radius: 10px; }
+  ::selection { @apply bg-gold text-ink; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@layer components {
+  .btn-gold { @apply btn bg-gold text-ink shadow-[0_8px_20px_-10px_rgba(233,162,26,0.9)] hover:bg-gold-deep; }
+  .btn-dark { @apply btn bg-ink text-white hover:bg-graphite; }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink/40; }
+  .btn-link { @apply inline-flex min-h-11 items-center justify-center font-semibold text-ink underline-offset-4 hover:underline; }
+  .card { @apply rounded-[1.5rem] bg-white shadow-[0_10px_30px_-18px_rgba(27,27,29,0.35)]; }
+  .field {
+    @apply block h-12 w-full rounded-full border border-line bg-white px-5 text-[0.95rem] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink focus:ring-4 focus:ring-gold/40 aria-[invalid=true]:border-bad;
   }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .sim-badge { @apply inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold text-info; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

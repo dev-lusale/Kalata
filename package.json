@@ -1,17 +1,24 @@
 {
-  "name": "kalata-tmp",
+  "name": "kalata",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:export": "node scripts/export-schema.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "jose": "^6.3.0",
+    "lucide-react": "^1.89.0",
     "next": "16.5.1",
+    "postgres": "^4.2.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
