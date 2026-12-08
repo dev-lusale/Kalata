@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 /**
  * Demo data. Every record is flagged is_demo / is_simulated and the UI labels it.
  * Names, phone numbers and amounts are invented. Lenders are fictional ("Demo …").
- * Set SEED_DEMO_DATA=false to start with an empty database.
+ * Demo data is only loaded when SEED_DEMO_DATA=true (off by default).
  */
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 type Tx = <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
@@ -63,7 +63,7 @@ export async function ensureSeed(query: Query, tx: Tx) {
       ('est_tax_label','Illustrative turnover-tax estimate only. Confirm your obligation with ZRA.')
      ON CONFLICT (key) DO NOTHING`,
   );
-  if (n > 0 || process.env.SEED_DEMO_DATA === "false") return;
+  if (n > 0 || process.env.SEED_DEMO_DATA !== "true") return;
 
   await tx(async (t) => {
     await insertMany(t, "lenders", ["id", "name", "kind", "description", "min_amount", "max_amount", "is_demo"], [

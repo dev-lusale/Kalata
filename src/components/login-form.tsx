@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, EyeOff, Landmark, Loader2, Lock, ShieldCheck, Store, User } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
 import { Alert } from "./auth-shell";
 
 const home = (role: string) => ({ trader: "/app", zra: "/zra", lender: "/lender", admin: "/admin" })[role] ?? "/app";
@@ -59,46 +59,5 @@ export function LoginForm() {
         {busy && <Loader2 className="size-5 animate-spin" />} Login Account
       </button>
     </form>
-  );
-}
-
-const demos = [
-  { role: "trader", label: "Trader", sub: "Mwila · Soweto Market", icon: Store },
-  { role: "zra", label: "ZRA officer", sub: "Compliance reports", icon: Landmark },
-  { role: "lender", label: "Lender", sub: "Demo Microfinance A", icon: ShieldCheck },
-  { role: "admin", label: "Platform admin", sub: "Users & settings", icon: User },
-];
-
-export function DemoButtons() {
-  const router = useRouter();
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  async function go(role: string) {
-    setBusy(role);
-    setError("");
-    const res = await fetch("/api/auth/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role }) });
-    const data = await res.json().catch(() => ({}));
-    setBusy("");
-    if (!res.ok) return setError(data.error ?? "Demo sign-in failed.");
-    router.push(home(data.role));
-    router.refresh();
-  }
-  return (
-    <section aria-labelledby="demo-title" className="rounded-[1.5rem] border border-dashed border-gold-deep/50 bg-gold-soft/60 p-4">
-      <h3 id="demo-title" className="text-center text-sm font-bold">Explore with demo accounts</h3>
-      <p className="mt-1 text-center text-xs text-muted">Simulated data — no real money, no live ZRA or bank connection.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {demos.map((d) => (
-          <button key={d.role} type="button" onClick={() => go(d.role)} disabled={!!busy} className="flex min-h-14 items-center gap-2 rounded-2xl bg-white px-3 py-2 text-left shadow-sm transition hover:ring-2 hover:ring-gold disabled:opacity-60">
-            {busy === d.role ? <Loader2 className="size-5 shrink-0 animate-spin" /> : <d.icon className="size-5 shrink-0" />}
-            <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-semibold">{d.label}</span>
-              <span className="block truncate text-[0.7rem] text-muted">{d.sub}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {error && <p role="alert" className="mt-2 text-center text-sm text-bad">{error}</p>}
-    </section>
   );
 }

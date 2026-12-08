@@ -25,6 +25,13 @@ export async function POST(req: Request) {
     return Response.json({ error: "Those details don't match an account." }, { status: 401 });
   }
   clearHits(key);
+  const adminPhone = normalizePhone(process.env.ADMIN_PHONE ?? "");
+  if (adminPhone && u.role !== "admin" && (await q1("SELECT 1 FROM users WHERE id=$1 AND phone=$2", [u.id, adminPhone]))) {
+    await q("UPDATE users SET role='admin', lender_id=NULL WHERE id=$1", [u.id]);
+    await audit({ sub: u.id, role: "admin" }, "admin.bootstrap", u.id);
+    u.role = "admin";
+    u.lender_id = null;
+  }
   await createSession({ sub: u.id, role: u.role, name: u.first_name, lenderId: u.lender_id }, b.remember === true);
   await q("UPDATE users SET last_login_at=now() WHERE id=$1", [u.id]);
   await audit({ sub: u.id, role: u.role }, "auth.login");

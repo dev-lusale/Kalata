@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Phone, PhoneOff, Send } from "lucide-react";
 
 export function UssdPhone() {
-  const [phone, setPhone] = useState("0971000000");
+  const [phone, setPhone] = useState("");
   const [screen, setScreen] = useState("");
   const [inputs, setInputs] = useState<string[]>([]);
   const [reply, setReply] = useState("");

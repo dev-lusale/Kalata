@@ -97,4 +97,6 @@ export function clearHits(key: string) {
   hits.delete(key);
 }
 
-export const demoEnabled = () => process.env.DEMO_LOGIN !== "false";
+export const demoEnabled = () => process.env.DEMO_LOGIN === "true";
+/** The on-screen USSD simulator stays available until a real short code is connected. */
+export const simulatorEnabled = () => process.env.USSD_SIMULATOR !== "false";

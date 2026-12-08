@@ -61,9 +61,10 @@ export default async function OpportunitiesPage() {
       <section aria-labelledby="lenders">
         <div className="flex items-center gap-2">
           <h2 id="lenders" className="text-lg">Participating lenders</h2>
-          <SimBadge>Demo lenders</SimBadge>
+          {lenders.some((l) => l.is_demo) && <SimBadge>Demo lenders</SimBadge>}
         </div>
-        <p className="mt-1 text-sm text-muted">These are fictional lenders for demonstration. Kalata has no live lending partnerships yet.</p>
+        <p className="mt-1 text-sm text-muted">Share your Kalata record with a lender only if you want to apply. You can stop sharing at any time.</p>
+        {lenders.length === 0 && <p className="card mt-3 p-5 text-sm text-muted">No lenders have joined Kalata yet. When a lender joins, you&apos;ll be able to share your record and apply here.</p>}
         <ul className="mt-3 space-y-3">
           {lenders.map((l) => <li key={l.id}><LenderCard lender={l} /></li>)}
         </ul>

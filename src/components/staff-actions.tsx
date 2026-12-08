@@ -123,3 +123,57 @@ export function AdminSettings({ rate, label }: { rate: string; label: string }) 
     </form>
   );
 }
+
+type AdminLender = { id: string; name: string; kind: string; min_amount: number; max_amount: number; active: boolean; is_demo: boolean };
+
+export function AdminLenders({ lenders }: { lenders: AdminLender[] }) {
+  const router = useRouter();
+  const [f, setF] = useState({ name: "", kind: "Microfinance", description: "", min: "", max: "" });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await send("/api/admin/lenders", { name: f.name, kind: f.kind, description: f.description, minAmount: Number(f.min), maxAmount: Number(f.max) });
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Failed" });
+    setMsg({ ok: true, t: "Lender added." });
+    setF({ name: "", kind: "Microfinance", description: "", min: "", max: "" });
+    router.refresh();
+  }
+  async function toggle(id: string, active: boolean) {
+    await send("/api/admin/lenders", { id, active }, "PATCH");
+    router.refresh();
+  }
+  return (
+    <div className="space-y-4">
+      {lenders.length > 0 && (
+        <ul className="divide-y divide-line text-sm">
+          {lenders.map((l) => (
+            <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span><strong>{l.name}</strong> <span className="text-muted">· {l.kind} · K{l.min_amount.toLocaleString()}–K{l.max_amount.toLocaleString()}{l.is_demo ? " · demo" : ""}</span></span>
+              <button type="button" onClick={() => toggle(l.id, !l.active)} className={`btn-ghost !min-h-9 !px-3 text-xs ${l.active ? "" : "text-bad"}`}>{l.active ? "Active — hide" : "Hidden — show"}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={add} className="grid gap-3 sm:grid-cols-2">
+        <div><label htmlFor="ln" className="label">Lender name</label><input id="ln" value={f.name} onChange={set("name")} maxLength={80} className="field" required /></div>
+        <div>
+          <label htmlFor="lk" className="label">Type</label>
+          <select id="lk" value={f.kind} onChange={set("kind")} className="field appearance-none">
+            {["Microfinance", "Bank", "Cooperative", "Savings group", "Other"].map((k) => <option key={k}>{k}</option>)}
+          </select>
+        </div>
+        <div className="sm:col-span-2"><label htmlFor="ld" className="label">What they offer traders</label><input id="ld" value={f.description} onChange={set("description")} maxLength={200} className="field" required /></div>
+        <div><label htmlFor="lmin" className="label">Smallest loan (K)</label><input id="lmin" inputMode="numeric" value={f.min} onChange={set("min")} className="field" required /></div>
+        <div><label htmlFor="lmax" className="label">Largest loan (K)</label><input id="lmax" inputMode="numeric" value={f.max} onChange={set("max")} className="field" required /></div>
+        <div className="sm:col-span-2 flex items-center gap-3">
+          <button className="btn-gold" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />} Add lender</button>
+          {msg && <p role="status" className={`text-sm ${msg.ok ? "text-ok" : "text-bad"}`}>{msg.t}</p>}
+        </div>
+      </form>
+    </div>
+  );
+}

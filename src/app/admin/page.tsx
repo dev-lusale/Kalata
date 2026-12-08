@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Kpi, StaffShell } from "@/components/staff-shell";
-import { AdminSettings, UserControls } from "@/components/staff-actions";
+import { AdminLenders, AdminSettings, UserControls } from "@/components/staff-actions";
 import { dateTime } from "@/lib/format";
 import { requirePage } from "@/server/auth";
 import { dbMode, q } from "@/server/db";
@@ -28,14 +28,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       `SELECT a.action, a.target, a.actor_role, u.first_name||' '||u.last_name AS name, a.created_at::text
          FROM audit_log a LEFT JOIN users u ON u.id=a.actor_id ORDER BY a.created_at DESC LIMIT 40`,
     ),
-    q<{ id: string; name: string }>("SELECT id, name FROM lenders ORDER BY name"),
+    q<{ id: string; name: string; kind: string; min_amount: number; max_amount: number; active: boolean; is_demo: boolean }>("SELECT id, name, kind, min_amount::float, max_amount::float, active, is_demo FROM lenders ORDER BY name"),
     getSetting("est_tax_rate", "0.05"),
     getSetting("est_tax_label", ""),
   ]);
   const c = Object.fromEntries(counts.map((x) => [x.role, x.n]));
 
   return (
-    <StaffShell area="Admin" name={s.name} demo={!!s.demo} nav={[{ href: "#users", label: "Users" }, { href: "#settings", label: "Settings" }, { href: "#audit", label: "Audit trail" }, { href: "/zra", label: "ZRA view" }]}>
+    <StaffShell area="Admin" name={s.name} demo={!!s.demo} nav={[{ href: "#users", label: "Users" }, { href: "#lenders", label: "Lenders" }, { href: "#settings", label: "Settings" }, { href: "#audit", label: "Audit trail" }, { href: "/zra", label: "ZRA view" }]}>
       <h1 className="text-2xl">Platform administration</h1>
       <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="Traders" value={String(c.trader ?? 0)} />
@@ -68,12 +68,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <td className="pr-3 font-mono text-xs">{u.phone.slice(0, 7)}•••{u.phone.slice(-2)}</td>
                   <td className="pr-3 text-xs">{dateTime(u.created_at)}</td>
                   <td className="pr-3 text-xs">{u.last_login_at ? dateTime(u.last_login_at) : "—"}</td>
-                  <td className="py-2"><UserControls id={u.id} role={u.role} status={u.status} self={u.id === s.sub} lenders={lenders} /></td>
+                  <td className="py-2"><UserControls id={u.id} role={u.role} status={u.status} self={u.id === s.sub} lenders={lenders.filter((l) => l.active)} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section id="lenders" className="card mt-4 scroll-mt-28 p-5">
+        <h2 className="text-base">Lenders</h2>
+        <p className="mt-1 text-sm text-muted">Add only lenders that have agreed to take part. To give lender staff access, set their account&apos;s role to <em>lender</em> above and choose the lender.</p>
+        <div className="mt-4"><AdminLenders lenders={lenders} /></div>
       </section>
 
       <section id="settings" className="card mt-4 scroll-mt-28 p-5">

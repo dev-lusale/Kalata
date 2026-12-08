@@ -15,8 +15,8 @@ export default function UssdPage() {
           <p className="mt-2 max-w-lg text-muted">Traders with a basic phone use Kalata by dialling a short code — no internet or smartphone needed. This simulator runs the real Kalata USSD menu.</p>
           <div className="mt-3"><SimBadge>Simulator — the short code and mobile network connection are not live yet</SimBadge></div>
           <ol className="mt-6 list-decimal space-y-2 pl-5 text-sm">
-            <li>Enter a phone number. Use <strong>0971000000</strong> for the demo trader, or a new number to try <em>1. Register</em>.</li>
-            <li>For the demo trader, first set a PIN in the app: <Link href="/" className="underline">sign in as Trader</Link> → Profile → Security PIN.</li>
+            <li>Enter your phone number. A new number can register with <em>1. Register</em>.</li>
+            <li>If you already use the Kalata app, first set a PIN: <Link href="/" className="underline">sign in</Link> → Profile → Security PIN.</li>
             <li>Press <strong>Call</strong> to dial, then reply with the number of an option.</li>
           </ol>
           <div className="card mt-6 p-5 text-sm">

@@ -20,9 +20,9 @@ export default async function TraderLayout({ children }: Readonly<{ children: Re
             </Link>
             <LogoutButton className="hidden sm:inline-flex" />
           </div>
-          {(s.demo || dbMode() === "embedded") && (
+          {(
             <p className="bg-info-soft px-5 py-1.5 text-center text-xs text-info">
-              Demo environment — payments, SMS and ZRA confirmations are simulated{dbMode() === "embedded" ? "; demo data resets when the server restarts" : ""}.
+              Mobile money, SMS and ZRA are not connected yet — payments and confirmations are simulated{dbMode() === "embedded" ? ". Test storage: data resets when the server restarts" : ""}.
             </p>
           )}
         </header>
