@@ -4,7 +4,7 @@
 
 Kalata helps informal traders save small amounts every day in a **Tax Pot**, pay their turnover tax to ZRA, build a **compliance score**, and — only with their consent — share their record with lenders. Traders with basic phones use the same features through **USSD**.
 
-This repository is a working MVP ready for a pilot: a responsive web app (installable as a PWA), backend APIs, a PostgreSQL schema, authentication with roles, dashboards for traders, ZRA, lenders and administrators, and realistic demo data.
+This repository is a working MVP ready for a pilot: a responsive web app (installable as a PWA), backend APIs, a PostgreSQL schema, authentication with roles, dashboards for traders, ZRA, lenders and administrators, and optional sample data for demonstrations.
 
 > ⚠️ **Simulated integrations.** Kalata has **no live connection** to ZRA, mobile money operators, SMS gateways or any bank yet. Those integrations are simulated and clearly labelled in the interface. See [Integration points](#integration-points) for what has to be connected for a pilot.
 
@@ -45,7 +45,7 @@ Bands: Building (<40), Fair (40–59), Good (60–79), Strong (80+). Implemented
 ## Tech stack
 
 - **Next.js 16 (App Router) + React 19 + TypeScript**, Tailwind CSS 4
-- **PostgreSQL** via `postgres` when `DATABASE_URL` is set. Otherwise **PGlite**, an embedded Postgres, is used for demos.
+- **PostgreSQL** via `postgres` when `DATABASE_URL` is set. Otherwise **PGlite**, an embedded Postgres, is used for local testing.
 - Auth: scrypt password and PIN hashing, HS256 JWT in an httpOnly cookie, role-based access (`trader`, `zra`, `lender`, `admin`)
 
 > The original brief suggested FastAPI and Flutter. This MVP uses a single Next.js codebase: API routes plus a mobile-first PWA. Each feature has a plain JSON API under `/api/*`, so a Flutter or native client can be added later without changing the backend contract.
@@ -54,7 +54,7 @@ Bands: Building (<40), Fair (40–59), Good (60–79), Strong (80+). Implemented
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — everything has a demo default
+cp .env.example .env.local   # optional for local testing
 npm run dev                  # http://localhost:3000
 ```
 
